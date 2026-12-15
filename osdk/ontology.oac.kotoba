@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-contentengine
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.contentengineedge.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-contentengine")
+  (:iri-base "https://itonami.cloud/ns/content-engine-edge#")
+
+  (class :content-engine-edge/AppView
+    (:extends [:kotoba/Resource])
+    (:implements [:content-engine-edge/DomainGovernedArtifact])
+    (:primary-key :content-engine-edge/entityId)
+    (:required [:content-engine-edge/entityId :content-engine-edge/viewId :content-engine-edge/displayName :content-engine-edge/framework :content-engine-edge/isFrozen :content-engine-edge/lastMigrationTimestamp])
+    (:invariant "A frozen AppView must not have any active McpRoutes with isActive=true; all routes must be deactivated before freezing.")
+    (:meaning "governance"))
+
+  (class :content-engine-edge/McpRoute
+    (:extends [:kotoba/Resource])
+    (:implements [:content-engine-edge/DomainGovernedArtifact])
+    (:primary-key :content-engine-edge/entityId)
+    (:required [:content-engine-edge/entityId :content-engine-edge/routePath :content-engine-edge/targetNsid :content-engine-edge/isActive :content-engine-edge/proxyMode])
+    (:invariant "A BuildArtifact with isStale=true must not be linked to any DeploymentTarget with isProduction=true.")
+    (:meaning "data-quality"))
+
+  (class :content-engine-edge/BuildArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:content-engine-edge/DomainGovernedArtifact])
+    (:primary-key :content-engine-edge/entityId)
+    (:required [:content-engine-edge/entityId :content-engine-edge/artifactName :content-engine-edge/buildTool :content-engine-edge/buildTimestamp :content-engine-edge/artifactSizeBytes :content-engine-edge/isStale])
+    (:invariant "Every BlueprintDefinition must have a valid isicCode matching the ISIC Rev.5 structure table in the org-un-isic registry.")
+    (:meaning "classification"))
+
+  (class :content-engine-edge/DeploymentTarget
+    (:extends [:kotoba/Resource])
+    (:implements [:content-engine-edge/DomainGovernedArtifact])
+    (:primary-key :content-engine-edge/entityId)
+    (:required [:content-engine-edge/entityId :content-engine-edge/targetName :content-engine-edge/platform :content-engine-edge/region :content-engine-edge/isProduction])
+    (:invariant "A KotodamaSpec must reference a schemaVersion that is compatible with the current S-form specification version.")
+    (:meaning "schema-governance"))
+
+  (class :content-engine-edge/BlueprintDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:content-engine-edge/DomainGovernedArtifact])
+    (:primary-key :content-engine-edge/entityId)
+    (:required [:content-engine-edge/entityId :content-engine-edge/blueprintId :content-engine-edge/isicCode :content-engine-edge/domainSlug :content-engine-edge/waveNumber])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A blueprint.edn declaration that classifies the domain, ISIC code, and governance metadata for a content engine project."))
+
+  (class :content-engine-edge/KotodamaSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:content-engine-edge/DomainGovernedArtifact])
+    (:primary-key :content-engine-edge/entityId)
+    (:required [:content-engine-edge/entityId :content-engine-edge/specId :content-engine-edge/schemaVersion :content-engine-edge/invariantCount :content-engine-edge/lastUpdated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A kotodama.jsonld specification file that defines S-form ontology constraints and governance rules for the content engine."))
+
+  (relation :content-engine-edge/appViewHasMcpRoute
+    (:from :content-engine-edge/AppView)
+    (:to :content-engine-edge/McpRoute)
+    (:foreign-key :content-engine-edge/entityId))
+
+  (relation :content-engine-edge/appViewProducesBuildArtifact
+    (:from :content-engine-edge/AppView)
+    (:to :content-engine-edge/BuildArtifact)
+    (:foreign-key :content-engine-edge/entityId))
+
+  (relation :content-engine-edge/buildArtifactDeployedTo
+    (:from :content-engine-edge/BuildArtifact)
+    (:to :content-engine-edge/DeploymentTarget)
+    (:foreign-key :content-engine-edge/entityId))
+
+  (relation :content-engine-edge/blueprintGovernsAppView
+    (:from :content-engine-edge/BlueprintDefinition)
+    (:to :content-engine-edge/AppView)
+    (:foreign-key :content-engine-edge/entityId))
+
+  (relation :content-engine-edge/kotodamaSpecConstrainsBlueprint
+    (:from :content-engine-edge/KotodamaSpec)
+    (:to :content-engine-edge/BlueprintDefinition)
+    (:foreign-key :content-engine-edge/entityId))
+
+  (action :content-engine-edge/freeze-app-view
+    (:target :content-engine-edge/AppView)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an AppView as frozen, preventing further edits and recording the migration timestamp."))
+
+  (action :content-engine-edge/promote-build-artifact
+    (:target :content-engine-edge/BuildArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a build artifact to a deployment target, updating its deployment status."))
+
+  (action :content-engine-edge/deactivate-mcp-route
+    (:target :content-engine-edge/McpRoute)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deactivates an MCP route, stopping request forwarding to the MCP router."))
+
+  (action :content-engine-edge/register-blueprint
+    (:target :content-engine-edge/BlueprintDefinition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new blueprint definition in the Itonami registry with ISIC classification."))
+
+  (action :content-engine-edge/validate-kotodama-spec
+    (:target :content-engine-edge/KotodamaSpec)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs validation checks on a Kotodama S-form specification against the current schema."))
+
+)
