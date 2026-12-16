@@ -17,6 +17,18 @@ export namespace registerBlueprint {
       nullable: false;
       type: 'string';
     };
+    blueprintName: {
+      displayName: 'BlueprintName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -26,7 +38,7 @@ export namespace registerBlueprint {
     domainSlug: {
       displayName: 'DomainSlug';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -53,10 +65,28 @@ export namespace registerBlueprint {
       nullable: false;
       type: 'string';
     };
-    isicCode: {
-      displayName: 'IsicCode';
+    isicRev5Code: {
+      displayName: 'IsicRev5Code';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -71,23 +101,21 @@ export namespace registerBlueprint {
       nullable: false;
       type: 'string';
     };
-    waveNumber: {
-      displayName: 'WaveNumber';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Registers a new blueprint definition in the Itonami registry with ISIC classification.
+   * Registers a new blueprint.edn definition into the ontology with ISIC Rev.5 classification.
    */
   export interface Params {
     readonly blueprintId: ActionParam.PrimitiveType<'string'>;
 
+    readonly blueprintName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly domainSlug: ActionParam.PrimitiveType<'string'>;
+    readonly domainSlug?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,19 +125,23 @@ export namespace registerBlueprint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isicCode: ActionParam.PrimitiveType<'string'>;
+    readonly isicRev5Code: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly waveNumber?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new blueprint definition in the Itonami registry with ISIC classification.
+     * Registers a new blueprint.edn definition into the ontology with ISIC Rev.5 classification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerBlueprint.Params,
@@ -124,28 +156,32 @@ export namespace registerBlueprint {
 }
 
 /**
- * Registers a new blueprint definition in the Itonami registry with ISIC classification.
+ * Registers a new blueprint.edn definition into the ontology with ISIC Rev.5 classification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} blueprintId
+ * @param {ActionParam.PrimitiveType<"string">} blueprintName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainSlug
+ * @param {ActionParam.PrimitiveType<"string">} [domainSlug]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} isicCode
+ * @param {ActionParam.PrimitiveType<"string">} isicRev5Code
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [waveNumber]
  */
 export interface registerBlueprint extends ActionDefinition<registerBlueprint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerBlueprint';
-    description: 'Registers a new blueprint definition in the Itonami registry with ISIC classification.';
+    description: 'Registers a new blueprint.edn definition into the ontology with ISIC Rev.5 classification.';
     displayName: 'Register Blueprint';
     modifiedEntities: {
       BlueprintDefinition: {

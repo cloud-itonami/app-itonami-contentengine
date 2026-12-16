@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BlueprintDefinition } from './BlueprintDefinition.js';
+import type { BuildArtifact } from './BuildArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,33 @@ import type {
 
 export namespace KotodamaSpec {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'invariantCount'
-    | 'lastUpdated'
-    | 'schemaVersion'
+    | 'isValidated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'specId'
+    | 'specVersion'
     | 'updatedAt'
+    | 'validatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly blueprints: BlueprintDefinition.ObjectSet;
+    readonly blueprintDefinition: BlueprintDefinition.ObjectSet;
+    readonly buildArtifacts: $SingleLinkAccessor<BuildArtifact>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +78,21 @@ export namespace KotodamaSpec {
     /**
      *   property status: active
      *
-     *   display name: 'InvariantCount'
+     *   display name: 'IsValidated'
      */
-    readonly invariantCount: $PropType['integer'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly schemaVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,9 +102,21 @@ export namespace KotodamaSpec {
     /**
      *   property status: active
      *
+     *   display name: 'SpecVersion'
+     */
+    readonly specVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidatedAt'
+     */
+    readonly validatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
     strictProps: KotodamaSpec.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotodamaSpec';
-    description: 'A kotodama.jsonld specification file that defines S-form ontology constraints and governance rules for the content engine.';
+    description: 'A Kotoba S-form OaC specification document that governs ontology admission and validation rules.';
     displayName: 'Kotodama Specification';
     icon: {
       type: 'blueprint';
@@ -139,18 +162,25 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprints: $ObjectMetadata.Link<BlueprintDefinition, true>;
+      blueprintDefinition: $ObjectMetadata.Link<BlueprintDefinition, true>;
+      buildArtifacts: $ObjectMetadata.Link<BuildArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,21 +214,21 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvariantCount'
+       *   display name: 'IsValidated'
        */
-      invariantCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,9 +238,21 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'SpecVersion'
+       */
+      specVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidatedAt'
+       */
+      validatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

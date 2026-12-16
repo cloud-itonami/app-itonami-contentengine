@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AppView } from './AppView.js';
 import type { DeploymentTarget } from './DeploymentTarget.js';
+import type { KotodamaSpec } from './KotodamaSpec.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,34 @@ import type {
 
 export namespace BuildArtifact {
   export type PropertyKeys =
-    | 'artifactName'
-    | 'artifactSizeBytes'
+    | 'artifactId'
     | 'buildTimestamp'
-    | 'buildTool'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isStale'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
+    | 'sourceCommit'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appViews: $SingleLinkAccessor<AppView>;
-    readonly deploymentTargets: DeploymentTarget.ObjectSet;
+    readonly deploymentTarget: DeploymentTarget.ObjectSet;
+    readonly kotodamaSpec: KotodamaSpec.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactName'
+     *   display name: 'ArtifactId'
      */
-    readonly artifactName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArtifactSizeBytes'
-     */
-    readonly artifactSizeBytes: $PropType['integer'] | undefined;
+    readonly artifactId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +55,9 @@ export namespace BuildArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTool'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTool: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +91,33 @@ export namespace BuildArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsStale'
+     *   display name: 'IsPromoted'
      */
-    readonly isStale: $PropType['boolean'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PromotedAt'
+     */
+    readonly promotedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceCommit'
+     */
+    readonly sourceCommit: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
     strictProps: BuildArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildArtifact';
-    description: 'A compiled build output produced by shadow-cljs or other build toolchains for deployment.';
+    description: 'A compiled build output produced from a ClojureScript or SvelteKit source tree, tracked for promotion and deployment.';
     displayName: 'Build Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appViews: $ObjectMetadata.Link<AppView, false>;
-      deploymentTargets: $ObjectMetadata.Link<DeploymentTarget, true>;
+      deploymentTarget: $ObjectMetadata.Link<DeploymentTarget, true>;
+      kotodamaSpec: $ObjectMetadata.Link<KotodamaSpec, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +185,9 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactName'
+       *   display name: 'ArtifactId'
        */
-      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArtifactSizeBytes'
-       */
-      artifactSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +197,9 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTool'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +233,33 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsStale'
+       *   display name: 'IsPromoted'
        */
-      isStale: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PromotedAt'
+       */
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceCommit'
+       */
+      sourceCommit: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

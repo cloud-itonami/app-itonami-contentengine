@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { McpRoute } from './McpRoute.js';
-import type { BuildArtifact } from './BuildArtifact.js';
 import type { BlueprintDefinition } from './BlueprintDefinition.js';
+import type { McpRoute } from './McpRoute.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +20,43 @@ import type {
 
 export namespace AppView {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'framework'
     | 'governanceStatus'
-    | 'isFrozen'
-    | 'lastMigrationTimestamp'
+    | 'kind'
+    | 'name'
+    | 'ontologyVerificationState'
+    | 'project'
+    | 'repositoryAnchorId'
+    | 'routeCount'
+    | 'title'
     | 'updatedAt'
     | 'validationDigest'
     | 'viewId';
 
   export interface Links {
-    readonly blueprint: $SingleLinkAccessor<BlueprintDefinition>;
-    readonly buildArtifacts: BuildArtifact.ObjectSet;
+    readonly blueprintDefinition: BlueprintDefinition.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly mcpRoutes: McpRoute.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DisplayName'
+     *   display name: 'CreatedAt'
      */
-    readonly displayName: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -72,27 +78,51 @@ export namespace AppView {
     /**
      *   property status: active
      *
-     *   display name: 'Framework'
-     */
-    readonly framework: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsFrozen'
+     *   display name: 'Kind'
      */
-    readonly isFrozen: $PropType['boolean'] | undefined;
+    readonly kind: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMigrationTimestamp'
+     *   display name: 'Name'
      */
-    readonly lastMigrationTimestamp: $PropType['timestamp'] | undefined;
+    readonly name: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Project'
+     */
+    readonly project: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouteCount'
+     */
+    readonly routeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Title'
+     */
+    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +171,7 @@ export interface AppView extends $ObjectTypeDefinition {
     strictProps: AppView.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppView';
-    description: 'A deployed frontend application view (e.g. contentengine-cten0001) that serves the landing page and proxies requests to the MCP router.';
+    description: 'A frozen ClojureScript or SvelteKit application view serving as the edge UI for a content engine deployment.';
     displayName: 'App View';
     icon: {
       type: 'blueprint';
@@ -150,15 +180,16 @@ export interface AppView extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprint: $ObjectMetadata.Link<BlueprintDefinition, false>;
-      buildArtifacts: $ObjectMetadata.Link<BuildArtifact, true>;
+      blueprintDefinition: $ObjectMetadata.Link<BlueprintDefinition, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       mcpRoutes: $ObjectMetadata.Link<McpRoute, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +198,15 @@ export interface AppView extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DisplayName'
+       *   display name: 'CreatedAt'
        */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +228,51 @@ export interface AppView extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Framework'
-       */
-      framework: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsFrozen'
+       *   display name: 'Kind'
        */
-      isFrozen: $PropertyDef<'boolean', 'nullable', 'single'>;
+      kind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMigrationTimestamp'
+       *   display name: 'Name'
        */
-      lastMigrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      name: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Project'
+       */
+      project: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouteCount'
+       */
+      routeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Title'
+       */
+      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

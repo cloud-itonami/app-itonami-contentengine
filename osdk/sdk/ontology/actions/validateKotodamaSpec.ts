@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateKotodamaSpec {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,22 +47,22 @@ export namespace validateKotodamaSpec {
       nullable: false;
       type: 'string';
     };
-    invariantCount: {
-      displayName: 'InvariantCount';
+    isValidated: {
+      displayName: 'IsValidated';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'boolean';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    schemaVersion: {
-      displayName: 'SchemaVersion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     specId: {
@@ -65,8 +71,20 @@ export namespace validateKotodamaSpec {
       nullable: false;
       type: 'string';
     };
+    specVersion: {
+      displayName: 'SpecVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validatedAt: {
+      displayName: 'ValidatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -80,9 +98,11 @@ export namespace validateKotodamaSpec {
   };
 
   /**
-   * Runs validation checks on a Kotodama S-form specification against the current schema.
+   * Runs Kotoba S-form OaC validation against a KotodamaSpec, computing the validation digest and updating isValidated.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,15 +113,19 @@ export namespace validateKotodamaSpec {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly invariantCount: ActionParam.PrimitiveType<'integer'>;
+    readonly isValidated: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly schemaVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly specId: ActionParam.PrimitiveType<'string'>;
 
+    readonly specVersion: ActionParam.PrimitiveType<'string'>;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -109,7 +133,7 @@ export namespace validateKotodamaSpec {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs validation checks on a Kotodama S-form specification against the current schema.
+     * Runs Kotoba S-form OaC validation against a KotodamaSpec, computing the validation digest and updating isValidated.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateKotodamaSpec.Params,
@@ -124,28 +148,31 @@ export namespace validateKotodamaSpec {
 }
 
 /**
- * Runs validation checks on a Kotodama S-form specification against the current schema.
+ * Runs Kotoba S-form OaC validation against a KotodamaSpec, computing the validation digest and updating isValidated.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} invariantCount
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
- * @param {ActionParam.PrimitiveType<"string">} schemaVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} isValidated
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} specId
+ * @param {ActionParam.PrimitiveType<"string">} specVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [validatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateKotodamaSpec extends ActionDefinition<validateKotodamaSpec.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateKotodamaSpec';
-    description: 'Runs validation checks on a Kotodama S-form specification against the current schema.';
+    description: 'Runs Kotoba S-form OaC validation against a KotodamaSpec, computing the validation digest and updating isValidated.';
     displayName: 'Validate Kotodama Spec';
     modifiedEntities: {
       KotodamaSpec: {

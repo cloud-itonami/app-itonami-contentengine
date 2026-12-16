@@ -17,23 +17,32 @@ import type {
 
 export namespace DeploymentTarget {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProduction'
-    | 'platform'
-    | 'region'
-    | 'targetName'
+    | 'isActive'
+    | 'lastDeployedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
     readonly buildArtifacts: $SingleLinkAccessor<BuildArtifact>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +76,33 @@ export namespace DeploymentTarget {
     /**
      *   property status: active
      *
-     *   display name: 'IsProduction'
+     *   display name: 'IsActive'
      */
-    readonly isProduction: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Platform'
+     *   display name: 'LastDeployedAt'
      */
-    readonly platform: $PropType['string'] | undefined;
+    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Region'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly region: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetId'
+     */
+    readonly targetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +115,12 @@ export namespace DeploymentTarget {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     strictProps: DeploymentTarget.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentTarget';
-    description: 'A Cloudflare Workers or edge deployment target where build artifacts are published.';
+    description: 'A Cloudflare Workers or edge deployment destination that receives promoted build artifacts.';
     displayName: 'Deployment Target';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       buildArtifacts: $ObjectMetadata.Link<BuildArtifact, false>;
@@ -151,6 +172,12 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +211,33 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProduction'
+       *   display name: 'IsActive'
        */
-      isProduction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Platform'
+       *   display name: 'LastDeployedAt'
        */
-      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Region'
+       *   display name: 'OntologyVerificationState'
        */
-      region: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetName'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetId'
+       */
+      targetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +250,12 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DeploymentTarget';
     status: 'ACTIVE';

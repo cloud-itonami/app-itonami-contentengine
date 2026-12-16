@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteBuildArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactName: {
-      displayName: 'ArtifactName';
+    artifactId: {
+      displayName: 'ArtifactId';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    artifactSizeBytes: {
-      displayName: 'ArtifactSizeBytes';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     buildTimestamp: {
       displayName: 'BuildTimestamp';
@@ -29,10 +23,10 @@ export namespace promoteBuildArtifact {
       nullable: false;
       type: 'timestamp';
     };
-    buildTool: {
-      displayName: 'BuildTool';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -65,11 +59,35 @@ export namespace promoteBuildArtifact {
       nullable: false;
       type: 'string';
     };
-    isStale: {
-      displayName: 'IsStale';
+    isPromoted: {
+      displayName: 'IsPromoted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotedAt: {
+      displayName: 'PromotedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceCommit: {
+      displayName: 'SourceCommit';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,14 @@ export namespace promoteBuildArtifact {
   };
 
   /**
-   * Promotes a build artifact to a deployment target, updating its deployment status.
+   * Promotes a validated build artifact to a deployment target, linking it via the buildArtifactPromotedTo relationship.
    */
   export interface Params {
-    readonly artifactName: ActionParam.PrimitiveType<'string'>;
-
-    readonly artifactSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
 
     readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly buildTool: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +123,15 @@ export namespace promoteBuildArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isStale?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPromoted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly promotedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceCommit: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace promoteBuildArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promotes a build artifact to a deployment target, updating its deployment status.
+     * Promotes a validated build artifact to a deployment target, linking it via the buildArtifactPromotedTo relationship.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteBuildArtifact.Params,
@@ -132,29 +156,32 @@ export namespace promoteBuildArtifact {
 }
 
 /**
- * Promotes a build artifact to a deployment target, updating its deployment status.
+ * Promotes a validated build artifact to a deployment target, linking it via the buildArtifactPromotedTo relationship.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactName
- * @param {ActionParam.PrimitiveType<"integer">} [artifactSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
  * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
- * @param {ActionParam.PrimitiveType<"string">} buildTool
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isStale]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPromoted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promotedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceCommit
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteBuildArtifact extends ActionDefinition<promoteBuildArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteBuildArtifact';
-    description: 'Promotes a build artifact to a deployment target, updating its deployment status.';
+    description: 'Promotes a validated build artifact to a deployment target, linking it via the buildArtifactPromotedTo relationship.';
     displayName: 'Promote Build Artifact';
     modifiedEntities: {
       BuildArtifact: {
