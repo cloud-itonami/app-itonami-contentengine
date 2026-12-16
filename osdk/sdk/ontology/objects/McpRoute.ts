@@ -17,29 +17,44 @@ import type {
 
 export namespace McpRoute {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deactivatedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'proxyMode'
+    | 'nsid'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'routePath'
-    | 'targetNsid'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appViews: $SingleLinkAccessor<AppView>;
+    readonly appView: $SingleLinkAccessor<AppView>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeactivatedAt'
+     */
+    readonly deactivatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +88,27 @@ export namespace McpRoute {
     /**
      *   property status: active
      *
-     *   display name: 'ProxyMode'
+     *   display name: 'Nsid'
      */
-    readonly proxyMode: $PropType['string'] | undefined;
+    readonly nsid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RoutePath'
      */
     readonly routePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetNsid'
-     */
-    readonly targetNsid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface McpRoute extends $ObjectTypeDefinition {
     strictProps: McpRoute.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpRoute';
-    description: 'An XRPC route definition that maps incoming requests to MCP router JSON-RPC tools/call invocations.';
+    description: 'An MCP router route definition that maps xrpc paths to JSON-RPC tools/call invocations.';
     displayName: 'MCP Route';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface McpRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appViews: $ObjectMetadata.Link<AppView, false>;
+      appView: $ObjectMetadata.Link<AppView, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,21 @@ export interface McpRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeactivatedAt'
+       */
+      deactivatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +223,27 @@ export interface McpRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProxyMode'
+       *   display name: 'Nsid'
        */
-      proxyMode: $PropertyDef<'string', 'nullable', 'single'>;
+      nsid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RoutePath'
        */
       routePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetNsid'
-       */
-      targetNsid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

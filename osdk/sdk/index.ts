@@ -1,4 +1,5 @@
 export {
+  activateDeploymentTarget,
   deactivateMcpRoute,
   freezeAppView,
   promoteBuildArtifact,
@@ -15,8 +16,10 @@ export {
   BlueprintDefinition,
   BuildArtifact,
   DeploymentTarget,
+  RepositoryAnchor,
   KotodamaSpec,
   McpRoute,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

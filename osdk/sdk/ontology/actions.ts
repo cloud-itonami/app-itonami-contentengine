@@ -1,3 +1,4 @@
+export { activateDeploymentTarget } from './actions/activateDeploymentTarget.js';
 export { deactivateMcpRoute } from './actions/deactivateMcpRoute.js';
 export { freezeAppView } from './actions/freezeAppView.js';
 export { promoteBuildArtifact } from './actions/promoteBuildArtifact.js';

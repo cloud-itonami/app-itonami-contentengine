@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-contentengine under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,91 +128,25 @@ export const objAppView = defineObject({
   apiName: "AppView",
   displayName: "App View",
   pluralDisplayName: "App Views",
-  description: "A deployed frontend application view (e.g. contentengine-cten0001) that serves the landing page and proxies requests to the MCP router.",
+  description: "A frozen ClojureScript or SvelteKit application view serving as the edge UI for a content engine deployment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     viewId: str(),
-    displayName: str(),
-    framework: str(),
-    isFrozen: bool(),
-    lastMigrationTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMcpRoute = defineObject({
-  apiName: "McpRoute",
-  displayName: "MCP Route",
-  pluralDisplayName: "MCP Routes",
-  description: "An XRPC route definition that maps incoming requests to MCP router JSON-RPC tools/call invocations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    routePath: str(),
-    targetNsid: str(),
-    isActive: bool(),
-    proxyMode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBuildArtifact = defineObject({
-  apiName: "BuildArtifact",
-  displayName: "Build Artifact",
-  pluralDisplayName: "Build Artifacts",
-  description: "A compiled build output produced by shadow-cljs or other build toolchains for deployment.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    artifactName: str(),
-    buildTool: str(),
-    buildTimestamp: ts(),
-    artifactSizeBytes: int(),
-    isStale: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDeploymentTarget = defineObject({
-  apiName: "DeploymentTarget",
-  displayName: "Deployment Target",
-  pluralDisplayName: "Deployment Targets",
-  description: "A Cloudflare Workers or edge deployment target where build artifacts are published.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    targetName: str(),
-    platform: str(),
-    region: str(),
-    isProduction: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    title: str(),
+    project: str(),
+    name: str(),
+    kind: str(),
+    routeCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,20 +156,103 @@ export const objBlueprintDefinition = defineObject({
   apiName: "BlueprintDefinition",
   displayName: "Blueprint Definition",
   pluralDisplayName: "Blueprint Definitions",
-  description: "A blueprint.edn declaration that classifies the domain, ISIC code, and governance metadata for a content engine project.",
+  description: "A declarative blueprint.edn specification that classifies and governs a content engine domain.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     blueprintId: str(),
-    isicCode: str(),
+    blueprintName: str(),
+    isicRev5Code: str(),
     domainSlug: str(),
-    waveNumber: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objBuildArtifact = defineObject({
+  apiName: "BuildArtifact",
+  displayName: "Build Artifact",
+  pluralDisplayName: "Build Artifacts",
+  description: "A compiled build output produced from a ClojureScript or SvelteKit source tree, tracked for promotion and deployment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactId: str(),
+    sourceCommit: str(),
+    buildTimestamp: ts(),
+    isPromoted: bool(),
+    promotedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDeploymentTarget = defineObject({
+  apiName: "DeploymentTarget",
+  displayName: "Deployment Target",
+  pluralDisplayName: "Deployment Targets",
+  description: "A Cloudflare Workers or edge deployment destination that receives promoted build artifacts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    targetId: str(),
+    workerName: str(),
+    lastDeployedAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMcpRoute = defineObject({
+  apiName: "McpRoute",
+  displayName: "MCP Route",
+  pluralDisplayName: "MCP Routes",
+  description: "An MCP router route definition that maps xrpc paths to JSON-RPC tools/call invocations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    routePath: str(),
+    nsid: str(),
+    isActive: bool(),
+    deactivatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,38 +262,41 @@ export const objKotodamaSpec = defineObject({
   apiName: "KotodamaSpec",
   displayName: "Kotodama Specification",
   pluralDisplayName: "Kotodama Specifications",
-  description: "A kotodama.jsonld specification file that defines S-form ontology constraints and governance rules for the content engine.",
+  description: "A Kotoba S-form OaC specification document that governs ontology admission and validation rules.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     specId: str(),
-    schemaVersion: str(),
-    invariantCount: int(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    specVersion: str(),
+    isValidated: bool(),
+    validatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAppViewHasMcpRoute = defineLink({
-  apiName: "appViewHasMcpRoute",
+export const linkAppViewHasBlueprint = defineLink({
+  apiName: "appViewHasBlueprint",
   one: {
     object: objAppView,
     metadata: {
-      apiName: "mcpRoutes",
-      displayName: "mcpRoutes",
-      pluralDisplayName: "mcpRoutes",
+      apiName: "blueprintDefinition",
+      displayName: "blueprintDefinition",
+      pluralDisplayName: "blueprintDefinition",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMcpRoute,
+    object: objBlueprintDefinition,
     metadata: {
       apiName: "appViews",
       displayName: "appViews",
@@ -243,37 +307,14 @@ export const linkAppViewHasMcpRoute = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppViewProducesBuildArtifact = defineLink({
-  apiName: "appViewProducesBuildArtifact",
-  one: {
-    object: objAppView,
-    metadata: {
-      apiName: "buildArtifacts",
-      displayName: "buildArtifacts",
-      pluralDisplayName: "buildArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objBuildArtifact,
-    metadata: {
-      apiName: "appViews",
-      displayName: "appViews",
-      pluralDisplayName: "appViews",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBuildArtifactDeployedTo = defineLink({
-  apiName: "buildArtifactDeployedTo",
+export const linkBuildArtifactPromotedTo = defineLink({
+  apiName: "buildArtifactPromotedTo",
   one: {
     object: objBuildArtifact,
     metadata: {
-      apiName: "deploymentTargets",
-      displayName: "deploymentTargets",
-      pluralDisplayName: "deploymentTargets",
+      apiName: "deploymentTarget",
+      displayName: "deploymentTarget",
+      pluralDisplayName: "deploymentTarget",
       visibility: "NORMAL",
     },
   },
@@ -289,37 +330,37 @@ export const linkBuildArtifactDeployedTo = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBlueprintGovernsAppView = defineLink({
-  apiName: "blueprintGovernsAppView",
+export const linkAppViewContainsMcpRoute = defineLink({
+  apiName: "appViewContainsMcpRoute",
   one: {
-    object: objBlueprintDefinition,
+    object: objAppView,
     metadata: {
-      apiName: "appViews",
-      displayName: "appViews",
-      pluralDisplayName: "appViews",
+      apiName: "mcpRoutes",
+      displayName: "mcpRoutes",
+      pluralDisplayName: "mcpRoutes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAppView,
+    object: objMcpRoute,
     metadata: {
-      apiName: "blueprint",
-      displayName: "blueprint",
-      pluralDisplayName: "blueprint",
+      apiName: "appView",
+      displayName: "appView",
+      pluralDisplayName: "appView",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKotodamaSpecConstrainsBlueprint = defineLink({
-  apiName: "kotodamaSpecConstrainsBlueprint",
+export const linkKotodamaSpecGovernsBlueprint = defineLink({
+  apiName: "kotodamaSpecGovernsBlueprint",
   one: {
     object: objKotodamaSpec,
     metadata: {
-      apiName: "blueprints",
-      displayName: "blueprints",
-      pluralDisplayName: "blueprints",
+      apiName: "blueprintDefinition",
+      displayName: "blueprintDefinition",
+      pluralDisplayName: "blueprintDefinition",
       visibility: "NORMAL",
     },
   },
@@ -335,17 +376,86 @@ export const linkKotodamaSpecConstrainsBlueprint = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkBuildArtifactValidatedBy = defineLink({
+  apiName: "buildArtifactValidatedBy",
+  one: {
+    object: objBuildArtifact,
+    metadata: {
+      apiName: "kotodamaSpec",
+      displayName: "kotodamaSpec",
+      pluralDisplayName: "kotodamaSpec",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotodamaSpec,
+    metadata: {
+      apiName: "buildArtifacts",
+      displayName: "buildArtifacts",
+      pluralDisplayName: "buildArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "contentengineEdgeOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "contentengineEdgeOntologyGovernedRecords",
+      displayName: "contentengineEdgeOntologyGovernedRecords",
+      pluralDisplayName: "contentengineEdgeOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppView,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "contentengineEdgeOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "contentengineEdgeOntologyDomainItems",
+      displayName: "contentengineEdgeOntologyDomainItems",
+      pluralDisplayName: "contentengineEdgeOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppView,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionFreezeAppView = defineCreateObjectAction({
   objectType: objAppView,
   apiName: "freeze-app-view",
   displayName: "Freeze App View",
-  description: "Marks an AppView as frozen, preventing further edits and recording the migration timestamp.",
+  description: "Marks an AppView as frozen, preventing further edits and recording the freeze timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     viewId: reqStr(),
-    displayName: reqStr(),
-    framework: reqStr(),
+    title: reqStr(),
+    project: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,32 +468,13 @@ export const actionPromoteBuildArtifact = defineCreateObjectAction({
   objectType: objBuildArtifact,
   apiName: "promote-build-artifact",
   displayName: "Promote Build Artifact",
-  description: "Promotes a build artifact to a deployment target, updating its deployment status.",
+  description: "Promotes a validated build artifact to a deployment target, linking it via the buildArtifactPromotedTo relationship.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactName: reqStr(),
-    buildTool: reqStr(),
+    artifactId: reqStr(),
+    sourceCommit: reqStr(),
     buildTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeactivateMcpRoute = defineCreateObjectAction({
-  objectType: objMcpRoute,
-  apiName: "deactivate-mcp-route",
-  displayName: "Deactivate MCP Route",
-  description: "Deactivates an MCP route, stopping request forwarding to the MCP router.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    routePath: reqStr(),
-    targetNsid: reqStr(),
-    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +487,32 @@ export const actionRegisterBlueprint = defineCreateObjectAction({
   objectType: objBlueprintDefinition,
   apiName: "register-blueprint",
   displayName: "Register Blueprint",
-  description: "Registers a new blueprint definition in the Itonami registry with ISIC classification.",
+  description: "Registers a new blueprint.edn definition into the ontology with ISIC Rev.5 classification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     blueprintId: reqStr(),
-    isicCode: reqStr(),
-    domainSlug: reqStr(),
+    blueprintName: reqStr(),
+    isicRev5Code: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeactivateMcpRoute = defineCreateObjectAction({
+  objectType: objMcpRoute,
+  apiName: "deactivate-mcp-route",
+  displayName: "Deactivate MCP Route",
+  description: "Deactivates an active MCP route, recording the deactivation timestamp and setting isActive to false.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    routePath: reqStr(),
+    nsid: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,13 +525,32 @@ export const actionValidateKotodamaSpec = defineCreateObjectAction({
   objectType: objKotodamaSpec,
   apiName: "validate-kotodama-spec",
   displayName: "Validate Kotodama Spec",
-  description: "Runs validation checks on a Kotodama S-form specification against the current schema.",
+  description: "Runs Kotoba S-form OaC validation against a KotodamaSpec, computing the validation digest and updating isValidated.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     specId: reqStr(),
-    schemaVersion: reqStr(),
-    invariantCount: reqInt(),
+    specVersion: reqStr(),
+    isValidated: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionActivateDeploymentTarget = defineCreateObjectAction({
+  objectType: objDeploymentTarget,
+  apiName: "activate-deployment-target",
+  displayName: "Activate Deployment Target",
+  description: "Activates a deployment target to receive promoted build artifacts, recording the activation timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    targetId: reqStr(),
+    workerName: reqStr(),
+    lastDeployedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

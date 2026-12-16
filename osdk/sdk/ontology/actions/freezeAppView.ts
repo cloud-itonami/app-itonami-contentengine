@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace freezeAppView {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displayName: {
-      displayName: 'DisplayName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,29 +41,53 @@ export namespace freezeAppView {
       nullable: false;
       type: 'string';
     };
-    framework: {
-      displayName: 'Framework';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isFrozen: {
-      displayName: 'IsFrozen';
+    kind: {
+      displayName: 'Kind';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastMigrationTimestamp: {
-      displayName: 'LastMigrationTimestamp';
+    name: {
+      displayName: 'Name';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    project: {
+      displayName: 'Project';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    routeCount: {
+      displayName: 'RouteCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    title: {
+      displayName: 'Title';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,12 @@ export namespace freezeAppView {
   };
 
   /**
-   * Marks an AppView as frozen, preventing further edits and recording the migration timestamp.
+   * Marks an AppView as frozen, preventing further edits and recording the freeze timestamp.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,13 +123,21 @@ export namespace freezeAppView {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly framework: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFrozen?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly kind?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastMigrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly name?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly project: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly routeCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace freezeAppView {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an AppView as frozen, preventing further edits and recording the migration timestamp.
+     * Marks an AppView as frozen, preventing further edits and recording the freeze timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: freezeAppView.Params,
@@ -132,21 +164,25 @@ export namespace freezeAppView {
 }
 
 /**
- * Marks an AppView as frozen, preventing further edits and recording the migration timestamp.
+ * Marks an AppView as frozen, preventing further edits and recording the freeze timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} framework
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFrozen]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastMigrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [kind]
+ * @param {ActionParam.PrimitiveType<"string">} [name]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} project
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [routeCount]
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} viewId
@@ -154,7 +190,7 @@ export namespace freezeAppView {
 export interface freezeAppView extends ActionDefinition<freezeAppView.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'freezeAppView';
-    description: 'Marks an AppView as frozen, preventing further edits and recording the migration timestamp.';
+    description: 'Marks an AppView as frozen, preventing further edits and recording the freeze timestamp.';
     displayName: 'Freeze App View';
     modifiedEntities: {
       AppView: {
